@@ -20,3 +20,6 @@ bench/seed_v2.sh
 config.json
 jwt.key
 dist
+
+# Local Kali adapter credentials
+adapters/kali/.local

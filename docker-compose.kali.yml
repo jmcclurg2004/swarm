@@ -1,0 +1,47 @@
+# Merge with docker-compose.yml. No Docker socket, host mounts, or published API port.
+services:
+  scopeweaver:
+    networks:
+      - default
+      - adapter_control
+  kali-tools:
+    build:
+      context: ./adapters/kali
+    profiles: ["internal-lab"]
+    environment:
+      SWARM_KALI_ENABLED: ${SWARM_KALI_ENABLED:-false}
+      SWARM_KALI_SCOPE: ${SWARM_KALI_SCOPE:-}
+    secrets:
+      - adapter_token
+      - netexec_credentials
+    volumes:
+      - kali_evidence:/evidence
+      - ./adapters/kali/.local/artifacts:/artifacts:ro
+    networks:
+      - adapter_control
+      - lab_egress
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 64
+    mem_limit: 1536m
+    cpus: 1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+secrets:
+  adapter_token:
+    file: ./adapters/kali/.local/token
+  netexec_credentials:
+    file: ./adapters/kali/.local/credentials.json
+volumes:
+  kali_evidence:
+networks:
+  adapter_control:
+    internal: true
+  lab_egress: {}
