@@ -1,0 +1,5 @@
+# Adaptador Kali para laboratorio local
+
+La ejecución está desactivada por defecto. Permita únicamente un rango IPv4 privado explícito del laboratorio local aislado. Conserve .env y los volúmenes de la base de datos. configure.py genera el token y la definición local; register.py registra la herramienta en SWARM local. Use las instrucciones de README.md con su rango real. Solo permite descubrir servicios en 1–32 puertos TCP de una IP. El límite de alcance no restringe otras herramientas de SWARM. Proteja el token, la definición generada y las copias de la base de datos. Debe verificar la compilación Docker y la integración real en Ubuntu.
+
+[English setup and protocol / comandos](README.md)

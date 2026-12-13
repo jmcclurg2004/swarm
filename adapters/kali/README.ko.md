@@ -1,0 +1,5 @@
+# Kali 로컬 실험실 어댑터
+
+실행은 기본적으로 비활성화됩니다. 격리된 로컬 실험실의 명시적 사설 IPv4 범위만 허용하세요. 기존 .env와 데이터베이스 볼륨을 유지하세요. configure.py는 로컬 토큰과 도구 정의를 생성하고 register.py는 로컬 SWARM에 도구를 등록합니다. README.md의 명령에서 실제 실험실 범위를 지정하세요. 기능은 단일 IP의 TCP 포트 1~32개에 대한 서비스 탐색뿐입니다. 이 범위 제한은 SWARM의 다른 도구에는 적용되지 않습니다. 토큰, 생성된 도구 정의와 데이터베이스 백업을 보호하세요. Docker 빌드와 실제 연결 검증은 Ubuntu 호스트에서 필요합니다.
+
+[English setup and protocol / comandos](README.md)
