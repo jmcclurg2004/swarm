@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { APP_CONFIG } from "@/config/app-config";
 import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
 
@@ -73,11 +74,11 @@ export default function SetupPage() {
           <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/scopeweaver.svg"
-            alt="ScopeWeaver"
+            src={APP_CONFIG.logo}
+            alt={APP_CONFIG.name}
             width={160}
             height={160}
-            className="relative"
+            className="relative rounded-full"
           />
         </div>
       </div>

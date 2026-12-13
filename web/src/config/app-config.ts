@@ -4,9 +4,10 @@ import packageJson from "../../package.json";
 const currentYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: "ScopeWeaver",
+  name: "SWARM",
   version: packageJson.version,
-  copyright: `© ${currentYear}, ScopeWeaver.`,
+  logo: "/swarm.png",
+  copyright: `© ${currentYear}, SWARM.`,
   meta: {
     get title() { return swt("interface.m2410"); },
     get description() { return swt("interface.m2411"); },
