@@ -11,3 +11,7 @@
 ## Tool bundle
 
 工具組新增 SMBClient、RPCClient、ldapsearch、OpenSSL 與 cURL，支援範圍內單一 IP 的匿名共用資源清單、srvinfo、LDAP RootDSE、TLS 憑證與 HTTP HEAD。執行 configure.py、重建 Kali，再執行 register.py 註冊新工具。匿名存取遭拒可能是正常結果。
+
+## Extended discovery and analysis
+
+新增擴充套件及探索/分析操作：Certipy DC 探索、Impacket RPC 列舉、Hashcat 格式識別、WinRM 端點檢查及固定 Metasploit SMB 掃描。BloodHound 與 Responder 僅分析匯入檔案，Mimikatz 僅列出 Windows 資源。不會自動設定 BloodHound 服務、Responder 監聽、Windows 執行或密碼破解。請參閱 README.md 的限制及更新步驟。

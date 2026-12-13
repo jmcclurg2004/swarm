@@ -98,15 +98,68 @@ The adapter `/health` response lists supported operations. Image build checks th
 sudo docker compose -f docker-compose.yml -f docker-compose.kali.yml --profile internal-lab exec kali-tools python3 -c "import shutil; print({name:shutil.which(name) for name in ['nmap','nxc','smbclient','rpcclient','ldapsearch','openssl','curl']})"
 ```
 
+
+## Extended discovery and analysis packages
+
+The image now also installs BloodHound CE and its CE-compatible Python collector, Certipy, Responder, Impacket, Mimikatz resources, Hashcat, Evil-WinRM and Metasploit. Installing packages does not start their services or expose all their functionality. The image is substantially larger and may take much longer to build. The adapter's memory limit is now 1536 MiB; this is not a sizing recommendation for a running BloodHound server. No GPU or raw-capture capability is granted.
+
+| SWARM operation | Actual behavior in this version |
+| --- | --- |
+| `kali_tool_capabilities` | Report installed binaries and runtime limitations |
+| `kali_bloodhound_summary` | Count records and high-value flags in ONE imported collector JSON file |
+| `kali_certipy_discovery` | Certipy `find -dc-only` through one local domain profile, targeting the specified DC |
+| `kali_impacket_rpc_endpoints` | Anonymous RPC endpoint mapper enumeration on TCP 135 |
+| `kali_hashcat_identify` | Identify candidate hash formats from an imported file, without cracking |
+| `kali_winrm_probe` | cURL HEAD to the scoped IP's HTTP `/wsman` endpoint on 5985; not an Evil-WinRM session |
+| `kali_metasploit_smb_version` | Fixed `auxiliary/scanner/smb/smb_version` module, one target and one thread |
+| `kali_responder_summary` | Protocol-event counts from an imported Responder text log; omit log credential contents |
+| `kali_mimikatz_resources` | SHA256/size inventory of packaged Windows executables; never execute them |
+
+These add nine named operations to the eight core operations. This is discovery/analysis mode: credential capture, poisoning, password cracking, remote Windows commands, certificate requests/changes, exploitation modules and payload execution are not exposed. Existing tools retain their previous behavior.
+
+BloodHound's application binary is installed, but its database/server stack is not initialized or started by the adapter. The summary operation does not query a live BloodHound instance, collect AD data, find privilege paths or prove exploitability. Live API integration requires a separately configured instance and credentials. The CE collector is installed but not launched by an adapter operation: domain-wide collection can contact additional hosts and needs a distinct scope/network design.
+
+Responder live analysis needs appropriate L2 visibility and capture permissions. Docker bridge traffic is not a mirror of your physical lab network. No listener is started, and no capture capability or host networking is added. Mimikatz needs a Windows host/session; a Linux package containing EXE files does not supply that. Evil-WinRM is installed, but only endpoint discovery is exposed, not the remote shell. Hashcat cracking and GPU passthrough remain separate from format identification.
+
+### Update an existing adapter
+
+From your existing checkout, fetch and merge the updated `feat/kali-adapter` branch. Run `configure.py` before rebuilding so the read-only artifact folder and new definitions exist. Use the existing local account setup for Certipy, choosing a domain account and preferably the lab DNS domain. Do not paste passwords into SWARM.
+
+```bash
+python3 adapters/kali/configure.py
+# Optional if you do not already have a domain account profile:
+python3 adapters/kali/credentials.py
+export SWARM_KALI_SCOPE=192.168.50.0/24
+export SWARM_KALI_ENABLED=true
+sudo --preserve-env=SWARM_KALI_SCOPE,SWARM_KALI_ENABLED docker compose -f docker-compose.yml -f docker-compose.kali.yml --profile internal-lab up -d --build --force-recreate kali-tools
+python3 adapters/kali/register.py
+```
+
+Keep your own scope. Rebuilding preserves existing credentials, the SWARM service and database. Registration skips existing tools rather than overwriting them. Start a fresh agent conversation afterward. To discover what is actually ready, invoke `kali_tool_capabilities` with `{}`.
+
+### Import analysis inputs
+
+```bash
+python3 adapters/kali/import_artifact.py /path/to/collector-users.json
+```
+
+The importer accepts a single regular file up to 8 MiB and copies it to `.local/artifacts`, mounted read-only in Kali. Do not import a ZIP: extract and review the individual collector JSON locally first. Existing names are not overwritten. Files, including imported hashes/logs, are sensitive and excluded from Git/build context. The host parent is owner-only, but container root/privileged host users can read mounted files.
+
+Offline operations take `artifact` as a basename, for example `{"artifact":"collector-users.json"}`. Certipy takes `{"target":"192.168.50.10","credential_profile":"labuser"}`. Other network operations take a single scoped `target`. Inventory/resource tools take no required arguments. Tool schemas include an optional `view` property for compatibility with SWARM's custom-HTTP-tool schema requirement.
+
+Certipy runs only its DC discovery path and receives the account password over stdin (its getpass fallback), not argv/model parameters. This interaction is covered by mocked tests but must be checked against the actual Kali package. Results may contain sensitive directory information. Metasploit startup may be slow without a database; the fixed scanner has a 120-second process limit. All new process output is bounded to 128 KiB. Expiry/truncation returns partial status. Evidence is stored with ID/checksum; no operation's zero exit status proves successful authentication, vulnerability or exploitability.
+
+The current package set is not version-pinned or independently audited. Real image builds, non-root execution and target behavior require Ubuntu acceptance testing. No GPU, Windows host connection, BloodHound service, network listener or live target validation was configured in the authoring environment.
+
 ## Security and operational limits
 
 - No published adapter port, Docker socket, privileged mode, host network, or personal-directory mount. The service runs as UID 10001 with capabilities dropped, a read-only root and bounded temporary storage.
 - The internal control network connects SWARM to the adapter. The separate egress network permits target access. This is NOT an egress firewall. Adapter scope is enforced in its request validation and does NOT constrain SWARM's built-in Bash/WebFetch or other tools. Enforce network boundaries separately.
 - The token and custom-tool definition live in `.local`, excluded from Git and Docker build context. The parent is owner-only. The token file is readable by the container UID through a Compose secret mount. The generated tool JSON contains the token, and registration stores it in SWARM's database. Protect database backups. Never commit or paste these files.
-- Only numeric RFC1918 IPv4 targets are accepted. No DNS, IPv6, ranges, or user-supplied flags. One job runs at a time. Slow clients have socket timeouts. Jobs have a hard 55-second process timeout and a 45-second Nmap host timeout. NetExec also has a 55-second process timeout.
+- Only numeric RFC1918 IPv4 targets are accepted. No DNS, IPv6, ranges, or user-supplied flags. One job runs at a time. Slow clients have socket timeouts. Core jobs have a hard 55-second process timeout and a 45-second Nmap host timeout. Extended process operations have a 120-second timeout.
 - Evidence XML persists in the `kali_evidence` volume. It may contain sensitive banners. There is no automatic retention or quota: monitor and manage volume storage. A hard timeout does not publish a complete result. There is no automatic import of XML into SWARM's finding attachments in this version.
 - The official Kali rolling base and apt packages are NOT pinned by default. Supply a reviewed image digest using build argument `KALI_IMAGE` and record tool versions before reproducible testing. Image and Nmap versions require your local build validation.
-- NetExec is installed with its packaged dependencies. Only the two fixed SMB operations are exposed. BloodHound analysis, LDAP workflows, remote execution and credential dumping are not exposed.
+- NetExec is installed with its packaged dependencies. Only the two fixed SMB operations are exposed. The extended operations above provide separate BloodHound file summaries and Certipy directory discovery. Remote execution and credential dumping are not exposed.
 
 ## Development verification
 

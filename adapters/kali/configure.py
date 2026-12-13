@@ -87,3 +87,36 @@ for operation, description in OPERATIONS.items():
     with os.fdopen(fd, 'w') as f:
         json.dump(definition, f, indent=2)
 print('Prepared SMBClient, RPCClient, LDAP, OpenSSL and cURL tools.')
+
+from advanced_tools import DESCRIPTIONS, NETWORK, OFFLINE
+artifacts = folder / 'artifacts'
+artifacts.mkdir(mode=0o755, exist_ok=True)
+for operation, description in DESCRIPTIONS.items():
+    properties = {}
+    body = '{"operation":"' + operation + '"'
+    if operation in NETWORK:
+        properties['target'] = {'type': 'string', 'description': 'One scoped lab IPv4 address'}
+        body += ',"target":"{target}"'
+    if operation in OFFLINE:
+        properties['artifact'] = {'type': 'string', 'pattern': '^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$',
+                                  'description': 'Basename of an operator-imported file in the read-only artifacts folder'}
+        body += ',"artifact":"{artifact}"'
+    if operation == 'certipy_discovery':
+        properties['credential_profile'] = {'type': 'string', 'description': 'Local domain account profile alias; never a password'}
+        body += ',"credential_profile":"{credential_profile}"'
+    required = list(properties)
+    if not properties:
+        properties['view'] = {'type': 'string', 'enum': ['summary'], 'description': 'Optional summary view; no target contacted'}
+    body += '}'
+    definition = {'key': 'kali_' + operation, 'description': description,
+                  'kind': 'http', 'agents': ['worker', 'auto', 'mainagent'],
+                  'enabled': True, 'deferred': False,
+                  'schema': {'type': 'object', 'additionalProperties': False,
+                             'properties': properties, 'required': required},
+                  'exec': {'method': 'POST', 'url': 'http://kali-tools:8080/run',
+                           'headers': {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token},
+                           'body': body, 'timeout_ms': 135000, 'use_recording_proxy': False}}
+    fd = os.open(folder / ('tool-' + operation + '.json'), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as f:
+        json.dump(definition, f, indent=2)
+print('Prepared extended discovery/analysis tools. Query kali_tool_capabilities for readiness limitations.')

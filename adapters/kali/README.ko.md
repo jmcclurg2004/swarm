@@ -11,3 +11,7 @@ NetExec SMB 호스트 정보 및 공유 열거 도구를 추가했습니다. con
 ## Tool bundle
 
 도구 묶음에 SMBClient, RPCClient, ldapsearch, OpenSSL, cURL을 추가했습니다. 범위 내 단일 IP의 익명 공유 목록, srvinfo, LDAP RootDSE, TLS 인증서, HTTP HEAD를 제공합니다. configure.py 실행 후 Kali를 재빌드하고 register.py로 새 도구를 등록하세요. 익명 접근 거부는 정상적인 결과일 수 있습니다.
+
+## Extended discovery and analysis
+
+확장 패키지와 검색/분석 작업을 추가했습니다. Certipy DC 검색, Impacket RPC 열거, Hashcat 형식 식별, WinRM 엔드포인트 확인, 고정 Metasploit SMB 검색을 제공합니다. BloodHound와 Responder는 가져온 파일 요약만 지원하고 Mimikatz는 Windows 리소스 목록만 제공합니다. BloodHound 서버, Responder 리스너, Windows 실행, 암호 해독은 자동 구성하지 않습니다. README.md의 제한과 업데이트 명령을 확인하세요.

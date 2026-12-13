@@ -11,3 +11,7 @@ Se añaden herramientas NetExec de información SMB y enumeración de recursos c
 ## Tool bundle
 
 El conjunto añade SMBClient, RPCClient, ldapsearch, OpenSSL y cURL: recursos compartidos anónimos, srvinfo, LDAP RootDSE, certificados TLS y HTTP HEAD para una IP permitida. Ejecute configure.py, reconstruya Kali y ejecute register.py. La denegación del acceso anónimo puede ser un resultado normal.
+
+## Extended discovery and analysis
+
+Se añaden paquetes y operaciones de descubrimiento/análisis: Certipy en el DC, enumeración RPC con Impacket, identificación Hashcat, comprobación WinRM y un escáner SMB fijo de Metasploit. BloodHound y Responder resumen archivos importados; Mimikatz solo inventaría recursos Windows. No se configuran automáticamente servidores, listeners, ejecución Windows ni cracking. Consulte límites y actualización en README.md.

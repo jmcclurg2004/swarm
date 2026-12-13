@@ -11,3 +11,7 @@ NetExec の SMB ホスト情報と共有列挙ツールを追加しました。c
 ## Tool bundle
 
 SMBClient、RPCClient、ldapsearch、OpenSSL、cURL を追加しました。許可範囲の単一 IP に対し、匿名共有一覧、srvinfo、LDAP RootDSE、TLS 証明書、HTTP HEAD を提供します。configure.py、Kali の再ビルド、register.py の順で更新してください。匿名アクセス拒否は正常な結果の場合があります。
+
+## Extended discovery and analysis
+
+拡張パッケージと探索・分析操作を追加しました。Certipy DC 探索、Impacket RPC 列挙、Hashcat 形式識別、WinRM エンドポイント確認、固定 Metasploit SMB スキャナーを提供します。BloodHound と Responder はインポート済みファイルの要約、Mimikatz は Windows リソース一覧のみです。サーバー、リスナー、Windows 実行、パスワード解析は自動構成しません。README.md を確認してください。

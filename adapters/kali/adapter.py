@@ -14,6 +14,7 @@ import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from netexec_tool import enumerate_smb, validate_request
 from network_tools import OPERATIONS, run_operation, validate_operation
+from advanced_tools import DESCRIPTIONS, run_advanced, validate_advanced
 
 MAX_BODY = 4096
 MAX_XML = 1024 * 1024
@@ -90,7 +91,7 @@ def discover(target, ports, evidence_dir, runner=subprocess.run):
                 "evidence_sha256": hashlib.sha256(raw).hexdigest()}
 
 
-def make_handler(token, nets, evidence_dir, enabled=False, scanner=discover, smb_scanner=enumerate_smb, network_scanner=run_operation):
+def make_handler(token, nets, evidence_dir, enabled=False, scanner=discover, smb_scanner=enumerate_smb, network_scanner=run_operation, advanced_scanner=run_advanced):
     busy = threading.BoundedSemaphore(1)
 
     class Handler(BaseHTTPRequestHandler):
@@ -113,7 +114,7 @@ def make_handler(token, nets, evidence_dir, enabled=False, scanner=discover, smb
             if self.path != "/health":
                 return self.reply(404, {"error": "not found"})
             self.reply(200, {"status": "ok", "execution_enabled": enabled and bool(nets),
-                              "operations": ["service_discovery", "smb_host_info", "smb_shares", *OPERATIONS]})
+                              "operations": ["service_discovery", "smb_host_info", "smb_shares", *OPERATIONS, *DESCRIPTIONS]})
 
         def do_POST(self):
             if self.path != "/run":
@@ -136,6 +137,9 @@ def make_handler(token, nets, evidence_dir, enabled=False, scanner=discover, smb
                 elif isinstance(body, dict) and body.get("operation") in OPERATIONS:
                     request = validate_operation(body, nets)
                     job = lambda: network_scanner(request, evidence_dir)
+                elif isinstance(body, dict) and body.get("operation") in DESCRIPTIONS:
+                    request = validate_advanced(body, nets)
+                    job = lambda: advanced_scanner(request, evidence_dir)
                 else:
                     target, ports = validate(body, nets)
                     job = lambda: scanner(target, ports, evidence_dir)
