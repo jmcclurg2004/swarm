@@ -1,4 +1,4 @@
-"""Register the generated custom tool against a local SWARM server."""
+"""Register generated tools against local SWARM; preserve existing tool settings."""
 import getpass
 import json
 from pathlib import Path
@@ -14,15 +14,24 @@ try:
     with opener.open(request, timeout=15) as response:
         token = json.load(response)['token']
     password = None
-    tool = (Path(__file__).resolve().parent / '.local' / 'tool.json').read_bytes()
-    request = Request(base + '/api/tools/custom', data=tool,
-                      headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token})
-    with opener.open(request, timeout=15) as response:
-        json.load(response)
-    print('Registered kali_service_discovery for the worker agent.')
+    files = sorted((Path(__file__).resolve().parent / '.local').glob('tool*.json'))
+    if not files:
+        raise SystemExit('No tool definitions found. Run configure.py first.')
+    for path in files:
+        tool = path.read_bytes()
+        key = json.loads(tool)['key']
+        request = Request(base + '/api/tools/custom', data=tool,
+                          headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token})
+        try:
+            with opener.open(request, timeout=15) as response:
+                json.load(response)
+            print('Registered ' + key + '.')
+        except HTTPError as exc:
+            if exc.code == 409:
+                print('Already registered (settings preserved): ' + key)
+            else:
+                raise
 except HTTPError as exc:
-    # Do not print request/response bodies, which can contain credentials.
-    raise SystemExit('Registration failed with HTTP ' + str(exc.code) +
-                     '. For 409, the tool already exists; inspect it under System > Tools.')
+    raise SystemExit('Registration failed with HTTP ' + str(exc.code) + '. Check local login and tool settings.')
 except (URLError, KeyError, ValueError):
-    raise SystemExit('Cannot authenticate or reach local SWARM. Check its health and login password.')
+    raise SystemExit('Cannot authenticate or reach local SWARM. Check health and login password.')

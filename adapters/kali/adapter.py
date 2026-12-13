@@ -12,6 +12,7 @@ import threading
 import uuid
 import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from netexec_tool import enumerate_smb, validate_request
 
 MAX_BODY = 4096
 MAX_XML = 1024 * 1024
@@ -88,7 +89,7 @@ def discover(target, ports, evidence_dir, runner=subprocess.run):
                 "evidence_sha256": hashlib.sha256(raw).hexdigest()}
 
 
-def make_handler(token, nets, evidence_dir, enabled=False, scanner=discover):
+def make_handler(token, nets, evidence_dir, enabled=False, scanner=discover, smb_scanner=enumerate_smb):
     busy = threading.BoundedSemaphore(1)
 
     class Handler(BaseHTTPRequestHandler):
@@ -127,16 +128,21 @@ def make_handler(token, nets, evidence_dir, enabled=False, scanner=discover):
                 if not 0 < size <= MAX_BODY:
                     return self.reply(413, {"error": "request too large or empty"})
                 body = json.loads(self.rfile.read(size))
-                target, ports = validate(body, nets)
+                if isinstance(body, dict) and body.get("operation") in ("smb_host_info", "smb_shares"):
+                    operation, target, profile = validate_request(body, nets)
+                    job = lambda: smb_scanner(operation, target, profile, evidence_dir)
+                else:
+                    target, ports = validate(body, nets)
+                    job = lambda: scanner(target, ports, evidence_dir)
             except (ValueError, TypeError):
                 return self.reply(400, {"error": "invalid operation, lab target or TCP ports"})
             if not busy.acquire(blocking=False):
                 return self.reply(429, {"error": "one scan already running"})
             try:
-                self.reply(200, scanner(target, ports, evidence_dir))
+                self.reply(200, job())
             except subprocess.TimeoutExpired:
                 self.reply(504, {"error": "scanner timed out; results incomplete"})
-            except (RuntimeError, OSError, ET.ParseError):
+            except (RuntimeError, ValueError, OSError, ET.ParseError):
                 self.reply(502, {"error": "scanner failed; no complete result"})
             finally:
                 busy.release()

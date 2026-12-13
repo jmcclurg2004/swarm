@@ -13,6 +13,7 @@ services:
       SWARM_KALI_SCOPE: ${SWARM_KALI_SCOPE:-}
     secrets:
       - adapter_token
+      - netexec_credentials
     volumes:
       - kali_evidence:/evidence
     networks:
@@ -20,11 +21,11 @@ services:
       - lab_egress
     read_only: true
     tmpfs:
-      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     pids_limit: 64
-    mem_limit: 256m
+    mem_limit: 512m
     cpus: 1
     restart: unless-stopped
     healthcheck:
@@ -35,6 +36,8 @@ services:
 secrets:
   adapter_token:
     file: ./adapters/kali/.local/token
+  netexec_credentials:
+    file: ./adapters/kali/.local/credentials.json
 volumes:
   kali_evidence:
 networks:

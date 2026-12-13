@@ -34,3 +34,32 @@ fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
 with os.fdopen(fd, "w") as f:
     json.dump(tool, f, indent=2)
 print("Prepared local token and tool.json. Execution stays disabled until configured.")
+
+credentials = folder / 'credentials.json'
+if not credentials.exists():
+    fd = os.open(credentials, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, 'w') as f:
+        f.write('{}')
+os.chmod(credentials, 0o644)
+for operation, key, description in [
+    ('smb_host_info', 'kali_smb_host_info', 'Use NetExec to enumerate SMB host metadata on one permitted lab IPv4 address. No account credentials required. Record evidence ID and qualify uncertain results.'),
+    ('smb_shares', 'kali_smb_shares', 'Use NetExec to enumerate SMB shares using ONE locally stored credential profile. Skip file write checks. Never request passwords in prompts. Authentication can trigger lockout; do not retry failed credentials automatically.')]:
+    properties = {'target': {'type': 'string', 'description': 'One permitted lab IPv4 address'}}
+    required = ['target']
+    body = '{"operation":"' + operation + '","target":"{target}"'
+    if operation == 'smb_shares':
+        properties['credential_profile'] = {'type': 'string', 'pattern': '^[a-z][a-z0-9_-]{0,31}$',
+                                            'description': 'Local profile alias configured by the operator, such as labuser. Never a password.'}
+        required.append('credential_profile')
+        body += ',"credential_profile":"{credential_profile}"'
+    body += '}'
+    definition = {'key': key, 'description': description, 'kind': 'http',
+                  'agents': ['worker', 'auto', 'mainagent'], 'enabled': True, 'deferred': False,
+                  'schema': {'type': 'object', 'additionalProperties': False, 'properties': properties, 'required': required},
+                  'exec': {'method': 'POST', 'url': 'http://kali-tools:8080/run',
+                           'headers': {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token},
+                           'body': body, 'timeout_ms': 65000, 'use_recording_proxy': False}}
+    fd = os.open(folder / ('tool-' + operation + '.json'), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as f:
+        json.dump(definition, f, indent=2)
+print('Prepared NetExec host and share tools. Existing credential profiles are preserved.')
