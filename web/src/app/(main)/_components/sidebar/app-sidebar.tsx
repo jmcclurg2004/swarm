@@ -45,10 +45,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild>
+            <SidebarMenuButton asChild className="h-10 py-1">
               <Link prefetch={false} href="/function/tasks">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/scopeweaver.svg" alt="ScopeWeaver" width={40} height={40} className="shrink-0" />
+                <img src={APP_CONFIG.logo} alt={APP_CONFIG.name} width={32} height={32} className="size-8 shrink-0 rounded-full group-data-[collapsible=icon]:size-4" />
                 <span className="font-semibold text-base">{APP_CONFIG.name}</span>
               </Link>
             </SidebarMenuButton>
