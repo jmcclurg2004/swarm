@@ -7,3 +7,7 @@
 ## NetExec
 
 新增 NetExec SMB 主机信息及共享枚举工具。重新运行 configure.py，需要认证时用 credentials.py 创建本地账号配置，然后重新构建和创建 Kali 容器并运行 register.py。不要在聊天中输入密码。保留已有工具设置。不提供远程命令执行或凭据转储。
+
+## Tool bundle
+
+工具包新增 SMBClient、RPCClient、ldapsearch、OpenSSL 和 cURL，支持范围内单个 IP 的匿名共享列表、srvinfo、LDAP RootDSE、TLS 证书和 HTTP HEAD。运行 configure.py，重新构建 Kali，再运行 register.py 注册新工具。匿名访问被拒绝可能是正常结果。

@@ -7,3 +7,7 @@ La ejecución está desactivada por defecto. Permita únicamente un rango IPv4 p
 ## NetExec
 
 Se añaden herramientas NetExec de información SMB y enumeración de recursos compartidos. Ejecute configure.py, cree un perfil local con credentials.py si necesita autenticación, reconstruya y recree Kali y ejecute register.py. No escriba contraseñas en el chat. Se conservan los ajustes existentes. No se exponen ejecución remota ni extracción de credenciales.
+
+## Tool bundle
+
+El conjunto añade SMBClient, RPCClient, ldapsearch, OpenSSL y cURL: recursos compartidos anónimos, srvinfo, LDAP RootDSE, certificados TLS y HTTP HEAD para una IP permitida. Ejecute configure.py, reconstruya Kali y ejecute register.py. La denegación del acceso anónimo puede ser un resultado normal.

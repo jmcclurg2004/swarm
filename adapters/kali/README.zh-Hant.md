@@ -7,3 +7,7 @@
 ## NetExec
 
 新增 NetExec SMB 主機資訊與共用資源列舉工具。重新執行 configure.py，需要驗證時用 credentials.py 建立本機帳號設定，然後重建及重新建立 Kali 容器並執行 register.py。請勿在聊天輸入密碼。保留既有工具設定。不提供遠端命令執行或認證資料傾印。
+
+## Tool bundle
+
+工具組新增 SMBClient、RPCClient、ldapsearch、OpenSSL 與 cURL，支援範圍內單一 IP 的匿名共用資源清單、srvinfo、LDAP RootDSE、TLS 憑證與 HTTP HEAD。執行 configure.py、重建 Kali，再執行 register.py 註冊新工具。匿名存取遭拒可能是正常結果。

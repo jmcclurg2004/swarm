@@ -70,6 +70,34 @@ sudo docker compose -f docker-compose.yml -f docker-compose.kali.yml --profile i
 
 These features still require a real container build and lab smoke test. Unit tests use a fake NetExec runner and do not prove end-to-end execution.
 
+
+## Multiple-tool bundle
+
+The image installs Nmap, NetExec, SMBClient/RPCClient, LDAP utilities, OpenSSL and cURL from Kali packages. Eight named operations are available after running `configure.py`, rebuilding Kali and rerunning `register.py`:
+
+| Tool key | Executable | Operation |
+| --- | --- | --- |
+| `kali_service_discovery` | nmap | TCP service discovery |
+| `kali_smb_host_info` | nxc | SMB host metadata |
+| `kali_smb_shares` | nxc | Authenticated share enumeration with a local profile |
+| `kali_smbclient_shares` | smbclient | Anonymous share listing, SMB2 or later |
+| `kali_rpc_host_info` | rpcclient | Anonymous `srvinfo` query |
+| `kali_ldap_rootdse` | ldapsearch | Anonymous base-scope RootDSE metadata on TCP 389 |
+| `kali_tls_certificate` | openssl | Offered certificate and TLS handshake, without SNI |
+| `kali_http_headers` | curl | Root-path HEAD request, without redirects |
+
+New operations bind to worker, auto and mainagent. Registration skips existing definitions without modifying agent assignments. Start a new conversation after registration. SMBClient and RPCClient operations are anonymous; an access-denied result is expected on many hosts. Use the NetExec share operation for the locally configured authenticated account. No operation accepts free-form commands or client flags.
+
+All requests require a single permitted IPv4 `target`. TLS additionally requires integer `port`; HTTP requires integer `port` and `scheme` (`http` or `https`). Other operations reject those extra fields. Examples: `{"target":"192.168.50.10"}`, `{"target":"192.168.50.10","port":443}`, `{"target":"192.168.50.10","port":80,"scheme":"http"}`.
+
+The new tools have 30-second process limits and 128 KiB output limits, use temporary HOME/config/cache, and return text observations, exit code, status and evidence ID/checksum. Referrals and HTTP redirects are not followed. LDAP reads only selected RootDSE fields, not the directory tree or credentials. TLS inspection connects by IP and does not validate a requested hostname or establish certificate trust. cURL uses normal certificate verification: private/self-signed HTTPS may fail. These are lightweight checks, not full TLS auditing or directory assessment.
+
+The adapter `/health` response lists supported operations. Image build checks that all seven executables exist. Verify on Ubuntu after rebuilding, since automated tests substitute tool processes and cannot prove installed binary compatibility:
+
+```bash
+sudo docker compose -f docker-compose.yml -f docker-compose.kali.yml --profile internal-lab exec kali-tools python3 -c "import shutil; print({name:shutil.which(name) for name in ['nmap','nxc','smbclient','rpcclient','ldapsearch','openssl','curl']})"
+```
+
 ## Security and operational limits
 
 - No published adapter port, Docker socket, privileged mode, host network, or personal-directory mount. The service runs as UID 10001 with capabilities dropped, a read-only root and bounded temporary storage.

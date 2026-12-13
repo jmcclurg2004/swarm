@@ -7,3 +7,7 @@
 ## NetExec
 
 NetExec SMB 호스트 정보 및 공유 열거 도구를 추가했습니다. configure.py를 다시 실행하고 필요하면 credentials.py로 로컬 계정 프로필을 만든 뒤 Kali를 재빌드/재생성하고 register.py를 실행하세요. 비밀번호는 채팅에 입력하지 마세요. 기존 도구 설정은 유지됩니다. 원격 명령 실행과 자격 증명 덤프는 지원하지 않습니다.
+
+## Tool bundle
+
+도구 묶음에 SMBClient, RPCClient, ldapsearch, OpenSSL, cURL을 추가했습니다. 범위 내 단일 IP의 익명 공유 목록, srvinfo, LDAP RootDSE, TLS 인증서, HTTP HEAD를 제공합니다. configure.py 실행 후 Kali를 재빌드하고 register.py로 새 도구를 등록하세요. 익명 접근 거부는 정상적인 결과일 수 있습니다.

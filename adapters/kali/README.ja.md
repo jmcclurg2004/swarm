@@ -7,3 +7,7 @@
 ## NetExec
 
 NetExec の SMB ホスト情報と共有列挙ツールを追加しました。configure.py を再実行し、認証が必要なら credentials.py でローカル資格情報プロファイルを作成します。Kali を再ビルド・再作成して register.py を実行してください。パスワードをチャットに入力しないでください。既存ツール設定は保持します。リモートコマンド実行と資格情報ダンプは提供しません。
+
+## Tool bundle
+
+SMBClient、RPCClient、ldapsearch、OpenSSL、cURL を追加しました。許可範囲の単一 IP に対し、匿名共有一覧、srvinfo、LDAP RootDSE、TLS 証明書、HTTP HEAD を提供します。configure.py、Kali の再ビルド、register.py の順で更新してください。匿名アクセス拒否は正常な結果の場合があります。

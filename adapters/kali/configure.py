@@ -63,3 +63,27 @@ for operation, key, description in [
     with os.fdopen(fd, 'w') as f:
         json.dump(definition, f, indent=2)
 print('Prepared NetExec host and share tools. Existing credential profiles are preserved.')
+
+from network_tools import OPERATIONS
+for operation, description in OPERATIONS.items():
+    properties = {'target': {'type': 'string', 'description': 'One permitted lab IPv4 address'}}
+    body = '{"operation":"' + operation + '","target":"{target}"'
+    if operation in ('http_headers', 'tls_certificate'):
+        properties['port'] = {'type': 'integer', 'minimum': 1, 'maximum': 65535}
+        body += ',"port":{port}'
+    if operation == 'http_headers':
+        properties['scheme'] = {'type': 'string', 'enum': ['http', 'https']}
+        body += ',"scheme":"{scheme}"'
+    body += '}'
+    definition = {'key': 'kali_' + operation, 'description': description,
+                  'kind': 'http', 'agents': ['worker', 'auto', 'mainagent'],
+                  'enabled': True, 'deferred': False,
+                  'schema': {'type': 'object', 'additionalProperties': False,
+                             'properties': properties, 'required': list(properties)},
+                  'exec': {'method': 'POST', 'url': 'http://kali-tools:8080/run',
+                           'headers': {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token},
+                           'body': body, 'timeout_ms': 45000, 'use_recording_proxy': False}}
+    fd = os.open(folder / ('tool-' + operation + '.json'), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as f:
+        json.dump(definition, f, indent=2)
+print('Prepared SMBClient, RPCClient, LDAP, OpenSSL and cURL tools.')
