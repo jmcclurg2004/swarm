@@ -10,7 +10,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 nmap ne
 WORKDIR /opt/adapter
 COPY adapter.py netexec_tool.py network_tools.py advanced_tools.py ./
 # NetExec 1.5.1 needs --no-write-check; newer packages can default to ACLs.
-RUN HOME=/tmp/nxc-check nxc smb --help > /tmp/nxc-help \
+RUN mkdir -p /tmp/nxc-check \
+    && HOME=/tmp/nxc-check nxc smb --help > /tmp/nxc-help \
     && if grep -q -- --no-write-check /tmp/nxc-help; then \
          echo skip-write > /opt/adapter/share-check-mode; \
        elif grep -q -- --file-write-check /tmp/nxc-help; then \
